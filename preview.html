@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Machine Mavericks | Inclusive Transport Navigator</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fafafa; color: #333; margin: 0; }
+    .btn-primary { background-color: #4338ca; color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold; text-decoration: none; display: inline-block; cursor: pointer; border: none; transition: background 0.2s; }
+    .btn-primary:hover { background-color: #3730a3; }
+    .section-heading { color: #4f46e5; font-size: 2.2rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .section { padding: 60px 2rem; }
+    .card { background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); text-align: center; }
+    .footer { background-color: #1f2937; color: white; padding: 40px; text-align: center; }
+    .footer a { color: #fff; margin: 0 15px; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    @keyframes slideInUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .animate-slide-in-up { animation: slideInUp 0.7s ease-out forwards; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin { animation: spin 0.8s linear infinite; }
+
+    /* Pricing */
+    .pricing-container { max-width: 900px; margin: 0 auto; text-align: center; padding: 60px 2rem; }
+    .pricing-grid { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+    .price-card { background: #fff; border-radius: 12px; padding: 1.8rem 2rem; box-shadow: 0 6px 15px rgba(0,0,0,0.08); cursor: pointer; flex: 1 1 220px; transition: transform 0.3s, box-shadow 0.3s; border: 2px solid transparent; }
+    .price-card:hover { transform: translateY(-6px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    .price-card.selected { border-color: #4338ca; box-shadow: 0 0 15px #4338caaa; transform: translateY(-8px); }
+    .price-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .price-amount { font-size: 2rem; font-weight: 900; margin-bottom: 1rem; color: #4338ca; }
+    .price-desc { font-size: 1rem; margin-bottom: 1.3rem; color: #555; }
+    .compare-section { margin-top: 3rem; background: #fff; padding: 1.8rem 2rem; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.1); max-width: 700px; margin-left: auto; margin-right: auto; text-align: left; }
+    .compare-section h3 { margin-bottom: 1rem; font-size: 1.8rem; color: #4338ca; }
+    .pros-cons { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .pros, .cons { flex: 1 1 45%; }
+    .pros h4, .cons h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+
+    /* Gallery */
+    .gallery-section { max-width: 1000px; margin: auto; text-align: center; padding: 60px 2rem; }
+    .gallery-section h2 { font-size: 2.2rem; margin-bottom: 1.8rem; color: #4338ca; }
+    .gallery-wrapper { position: relative; }
+    .gallery-container { overflow: hidden; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .gallery-slider { display: flex; transition: transform 0.4s ease-in-out; }
+    .slide { min-width: 280px; flex-shrink: 0; margin: 0 8px; border-radius: 10px; overflow: hidden; background: #e0e7ff; height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .gallery-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(67,56,202,0.85); border: none; color: white; font-size: 1.8rem; padding: 0.3rem 0.8rem; border-radius: 50%; cursor: pointer; z-index: 10; transition: background 0.2s; }
+    .gallery-btn:hover { background: #3730a3; }
+    .prev-btn { left: 10px; }
+    .next-btn { right: 10px; }
+
+    /* Testimonials */
+    #testimonial-slider { display: flex; transition: transform 0.7s ease-in-out; }
+    #testimonial-slider > div { min-width: 100%; }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal-box { background: white; border-radius: 1.5rem; padding: 2rem; width: 90%; max-width: 480px; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #9ca3af; }
+    .modal-close:hover { color: #111; }
+
+    /* Feature badges */
+    .feature-badge { display: inline-block; background: #e0e7ff; color: #4338ca; font-size: 0.7rem; border-radius: 999px; padding: 2px 8px; margin: 2px; }
+
+    /* Status badges */
+    .status-active { background: #d1fae5; color: #065f46; }
+    .status-limited { background: #fef3c7; color: #92400e; }
+    .status-inactive { background: #fee2e2; color: #991b1b; }
+    .status-badge { font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+
+    /* Nav */
+    nav a { transition: color 0.2s; }
+    nav a:hover { color: #4338ca; }
+
+    textarea, input { outline: none; }
+    textarea:focus, input:focus { box-shadow: 0 0 0 2px #a5b4fc; }
+
+    .preview-notice { background: #fef9c3; border: 1px solid #fde047; color: #713f12; padding: 10px 20px; text-align: center; font-size: 0.85rem; font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<div class="preview-notice">
+  🖥️ <strong>Interactive Preview</strong> — Search uses mock data that mirrors the real API. All interactions work fully.
+</div>
+
+<div class="p-6 md:p-10 space-y-10 max-w-7xl mx-auto">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="bg-gradient-to-r from-indigo-100 via-purple-100 to-pink-100 p-8 md:p-12 rounded-3xl shadow-2xl text-center space-y-6 animate-slide-in-up">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+      <h1 class="text-2xl md:text-3xl font-bold text-indigo-700">Machine Mavericks</h1>
+      <nav class="flex flex-wrap items-center gap-3 text-base font-medium">
+        <a href="#about" class="hover:text-indigo-600">About</a>
+        <a href="#services" class="hover:text-indigo-600">Services</a>
+        <a href="#search" class="hover:text-indigo-600">Find Services</a>
+        <a href="#pricing" class="hover:text-indigo-600">Pricing</a>
+        <a href="#team" class="hover:text-indigo-600">Team</a>
+        <a href="#contact" class="hover:text-indigo-600">Contact</a>
+        <a href="#book" class="btn-primary text-sm">Book Now</a>
+      </nav>
+    </div>
+    <div class="w-full h-56 md:h-72 rounded-3xl shadow-xl bg-gradient-to-br from-indigo-300 via-purple-200 to-pink-200 flex items-center justify-center overflow-hidden">
+      <span style="font-size:6rem">♿</span>
+    </div>
+    <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-800">Accessibility-First Transport Navigator</h2>
+    <p class="text-lg md:text-xl max-w-3xl mx-auto text-gray-700">Empowering inclusive mobility. Navigate public transport with ease using tailored route planning, real-time alerts, and community support.</p>
+  </header>
+
+  <!-- ═══ ABOUT ═══ -->
+  <section id="about" class="section animate-slide-in-up">
+    <h2 class="section-heading text-center">About Us</h2>
+    <p class="text-lg text-center max-w-3xl mx-auto text-gray-700">At MACHINE MAVERICKS, we're on a mission to transform urban transportation into a space where accessibility is not an afterthought—but the standard. We believe that every journey should begin with dignity, be fueled by independence, and arrive with confidence—regardless of physical ability. By bridging the accessibility gap, we're working to build a world where transportation empowers people, not limits them.</p>
+  </section>
+
+  <!-- ═══ SERVICES ═══ -->
+  <section id="services" class="section rounded-3xl bg-gradient-to-br from-purple-50 to-indigo-100">
+    <h2 class="section-heading text-center">Our Services</h2>
+    <div class="grid md:grid-cols-3 gap-8 px-4 md:px-10">
+      <div class="bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transform transition duration-300 hover:scale-105">
+        <div class="flex justify-center mb-4"><div class="bg-indigo-100 text-indigo-600 p-4 rounded-full"><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div></div>
+        <h3 class="text-xl font-bold text-indigo-700 text-center mb-2">Real-Time Alerts</h3>
+        <p class="text-gray-600 text-center">Get instant updates on elevator outages, platform changes, and disruptions so you're always informed.</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transform transition duration-300 hover:scale-105">
+        <div class="flex justify-center mb-4"><div class="bg-green-100 text-green-600 p-4 rounded-full"><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div>
+        <h3 class="text-xl font-bold text-green-700 text-center mb-2">Custom Preferences</h3>
+        <p class="text-gray-600 text-center">Choose routes based on mobility aids, vision support, auditory alerts, and more—your journey, your way.</p>
+      </div>
+      <div class="bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transform transition duration-300 hover:scale-105">
+        <div class="flex justify-center mb-4"><div class="bg-pink-100 text-pink-600 p-4 rounded-full"><svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>
+        <h3 class="text-xl font-bold text-pink-700 text-center mb-2">Community Insights</h3>
+        <p class="text-gray-600 text-center">Access reviews and tips from people with similar accessibility needs—and share your own experience!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SEARCH ═══ -->
+  <section id="search" class="section animate-slide-in-up">
+    <h2 class="section-heading text-center">Find Accessible Services Near You</h2>
+    <p class="text-center text-gray-600 mb-8 max-w-xl mx-auto">Search by city or station name to discover accessible transport options available at that location.</p>
+
+    <div class="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto mb-8">
+      <input id="locationSearchInput" type="text" placeholder='e.g. "Bangalore" or "Delhi"'
+        class="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-gray-800"
+        onkeydown="if(event.key==='Enter') searchServices()" />
+      <button onclick="searchServices()" class="btn-primary px-6 py-3 rounded-xl whitespace-nowrap">🔍 Search</button>
+    </div>
+
+    <!-- Quick suggestions -->
+    <div class="flex flex-wrap justify-center gap-2 mb-8">
+      <span class="text-sm text-gray-500 mr-1 self-center">Try:</span>
+      <button onclick="quickSearch('Bangalore')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Bangalore</button>
+      <button onclick="quickSearch('Delhi')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Delhi</button>
+      <button onclick="quickSearch('Mumbai')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Mumbai</button>
+      <button onclick="quickSearch('Chennai')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Chennai</button>
+      <button onclick="quickSearch('Hyderabad')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Hyderabad</button>
+      <button onclick="quickSearch('Kolkata')" class="px-3 py-1 rounded-full border border-indigo-300 text-indigo-600 text-sm hover:bg-indigo-50 transition">Kolkata</button>
+    </div>
+
+    <div id="searchLoading" class="hidden text-center py-6">
+      <div class="inline-block w-8 h-8 border-4 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
+      <p class="mt-2 text-gray-500">Searching...</p>
+    </div>
+
+    <div id="searchError" class="hidden max-w-xl mx-auto bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-center"></div>
+
+    <div id="searchResults" class="hidden max-w-4xl mx-auto">
+      <div id="locationCard" class="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 rounded-2xl p-6 mb-6 shadow">
+        <h3 id="locationName" class="text-2xl font-bold text-indigo-800 mb-1"></h3>
+        <p id="locationCity" class="text-indigo-600 font-medium mb-2"></p>
+        <p id="locationDesc" class="text-gray-600 text-sm"></p>
+      </div>
+      <h4 class="text-xl font-bold text-gray-800 mb-4">Available Accessible Services</h4>
+      <div id="servicesGrid" class="grid sm:grid-cols-2 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PRICING ═══ -->
+  <div class="pricing-container" id="pricing">
+    <h2 class="section-heading">Choose Your Plan</h2>
+    <div class="pricing-grid">
+      <div class="price-card" data-plan="basic" onclick="selectPlan(this)">
+        <div class="price-title">Basic</div>
+        <div class="price-amount">$9.99<span style="font-size:1rem;font-weight:400">/mo</span></div>
+        <div class="price-desc">Perfect for individuals starting out.</div>
+      </div>
+      <div class="price-card" data-plan="standard" onclick="selectPlan(this)">
+        <div class="price-title">Standard</div>
+        <div class="price-amount">$19.99<span style="font-size:1rem;font-weight:400">/mo</span></div>
+        <div class="price-desc">Ideal for small teams and frequent users.</div>
+      </div>
+      <div class="price-card" data-plan="premium" onclick="selectPlan(this)">
+        <div class="price-title">Premium</div>
+        <div class="price-amount">$29.99<span style="font-size:1rem;font-weight:400">/mo</span></div>
+        <div class="price-desc">Best for enterprises with advanced needs.</div>
+      </div>
+    </div>
+    <div class="compare-section" id="compare-section" style="display:none; margin-top:2rem;">
+      <h3>Why Choose <span id="plan-name"></span>?</h3>
+      <div class="pros-cons">
+        <div class="pros"><h4>✅ Pros</h4><ul id="pros-list"></ul></div>
+        <div class="cons"><h4>❌ Cons</h4><ul id="cons-list"></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GALLERY ═══ -->
+  <section class="gallery-section">
+    <h2>Explore Our Accessibility Navigator Gallery</h2>
+    <div class="gallery-wrapper">
+      <button class="gallery-btn prev-btn" onclick="galleryPrev()">&#10094;</button>
+      <div class="gallery-container">
+        <div class="gallery-slider" id="gallerySlider">
+          <div class="slide">♿</div>
+          <div class="slide">🚌</div>
+          <div class="slide">🚇</div>
+          <div class="slide">🛤️</div>
+          <div class="slide">🔔</div>
+          <div class="slide">🗺️</div>
+          <div class="slide">🤝</div>
+        </div>
+      </div>
+      <button class="gallery-btn next-btn" onclick="galleryNext()">&#10095;</button>
+    </div>
+    <p class="text-gray-400 text-sm mt-3">Images load from local files when running locally.</p>
+  </section>
+
+  <!-- ═══ TEAM ═══ -->
+  <section id="team" class="section">
+    <h2 class="section-heading text-center">Meet Our Team</h2>
+    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-10">
+      <div onclick="openProfile('ruchita')" class="cursor-pointer hover:scale-105 transition transform text-center">
+        <div class="w-20 h-20 rounded-full mx-auto mb-2 shadow-lg bg-indigo-200 flex items-center justify-center text-3xl">👩</div>
+        <p class="font-semibold">Ruchita V Basaraddi<br><small class="text-sm text-gray-500">Team Leader</small></p>
+      </div>
+      <div onclick="openProfile('akash')" class="cursor-pointer hover:scale-105 transition transform text-center">
+        <div class="w-20 h-20 rounded-full mx-auto mb-2 shadow-lg bg-purple-200 flex items-center justify-center text-3xl">👨</div>
+        <p class="font-semibold">Akash R Shedabal<br><small class="text-sm text-gray-500">Team Member</small></p>
+      </div>
+      <div onclick="openProfile('natasha')" class="cursor-pointer hover:scale-105 transition transform text-center">
+        <div class="w-20 h-20 rounded-full mx-auto mb-2 shadow-lg bg-pink-200 flex items-center justify-center text-3xl">👩</div>
+        <p class="font-semibold">Natasha Ravi<br><small class="text-sm text-gray-500">Team Member</small></p>
+      </div>
+      <div onclick="openProfile('nesha')" class="cursor-pointer hover:scale-105 transition transform text-center">
+        <div class="w-20 h-20 rounded-full mx-auto mb-2 shadow-lg bg-yellow-200 flex items-center justify-center text-3xl">👩</div>
+        <p class="font-semibold">Neshasarika M. Solapure<br><small class="text-sm text-gray-500">Team Member</small></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ TESTIMONIALS ═══ -->
+  <section id="testimonials" class="section">
+    <h2 class="section-heading text-center">What Our Users Say</h2>
+    <div class="relative max-w-3xl mx-auto overflow-hidden bg-white rounded-2xl shadow-lg p-8">
+      <div id="testimonial-slider" class="flex" style="transition: transform 0.7s ease-in-out;">
+        <div class="min-w-full px-4 text-center"><p class="text-lg italic text-gray-700">"Machine Mavericks helped me regain my independence. I never thought navigating transit could be this empowering."</p><h4 class="mt-4 font-semibold text-indigo-700">— Priya S., Vision-Impaired User</h4></div>
+        <div class="min-w-full px-4 text-center"><p class="text-lg italic text-gray-700">"As someone using a wheelchair, the app has been life-changing. Real-time updates are gold!"</p><h4 class="mt-4 font-semibold text-indigo-700">— Arjun M., Accessibility Advocate</h4></div>
+        <div class="min-w-full px-4 text-center"><p class="text-lg italic text-gray-700">"Finally, an app that listens to the needs of the disabled community. The feedback features are incredible."</p><h4 class="mt-4 font-semibold text-indigo-700">— Maria G., Disability Rights Speaker</h4></div>
+        <div class="min-w-full px-4 text-center"><p class="text-lg italic text-gray-700">"Navigating subways used to be terrifying. Now, with alerts and accessible routing, I feel safe and confident."</p><h4 class="mt-4 font-semibold text-indigo-700">— Devansh P., Low-Vision Commuter</h4></div>
+        <div class="min-w-full px-4 text-center"><p class="text-lg italic text-gray-700">"It's not just an app — it's a movement. This is what accessibility innovation looks like."</p><h4 class="mt-4 font-semibold text-indigo-700">— Leena K., Accessibility Consultant</h4></div>
+      </div>
+      <div class="flex justify-center gap-4 mt-6">
+        <button onclick="prevTestimonial()" class="bg-indigo-500 text-white p-2 px-4 rounded-full hover:bg-indigo-600">&#8592;</button>
+        <button onclick="nextTestimonial()" class="bg-indigo-500 text-white p-2 px-4 rounded-full hover:bg-indigo-600">&#8594;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section id="contact" class="section">
+    <h2 class="section-heading text-center">Contact Us</h2>
+    <p class="text-center mb-6">Email: <a href="mailto:contact@machinemavericks.org" class="text-indigo-600 underline">contact@machinemavericks.org</a></p>
+    <form onsubmit="return handleSubmit(event)" class="space-y-4 text-left max-w-md mx-auto">
+      <input id="contactName" type="text" placeholder="Your Name" required class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+      <input id="contactEmail" type="email" placeholder="Your Email" required class="w-full px-4 py-3 rounded-xl border border-gray-300" />
+      <textarea id="contactMessage" placeholder="Your Message" required class="w-full px-4 py-3 rounded-xl border border-gray-300" rows="4"></textarea>
+      <button type="submit" class="btn-primary w-full">Send Message</button>
+    </form>
+  </section>
+
+  <!-- ═══ BOOK ═══ -->
+  <section id="book" class="section text-center">
+    <h2 class="section-heading">Book a Consultation</h2>
+    <p class="mb-4 text-gray-600">Speak with our team to plan your first accessible journey.</p>
+    <a href="mailto:bookings@machinemavericks.org" class="btn-primary">Book via Email</a>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer rounded-2xl">
+    <p>&copy; 2025 Machine Mavericks. All rights reserved.</p>
+    <div class="mt-3">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </footer>
+
+</div><!-- end main wrapper -->
+
+<!-- ═══ PROFILE MODAL ═══ -->
+<div id="profileModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeProfile()">✕</button>
+    <div id="profileContent"></div>
+  </div>
+</div>
+
+<!-- ═══ FEEDBACK BUTTON + MODAL ═══ -->
+<button onclick="toggleFeedbackModal()" class="fixed bottom-6 right-6 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-full shadow-lg z-50 font-semibold">💬 Feedback</button>
+
+<div id="feedbackModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="toggleFeedbackModal()">✕</button>
+    <h3 class="text-xl font-bold text-indigo-700 mb-4">Your Feedback</h3>
+    <form onsubmit="submitFeedback(event)">
+      <textarea required placeholder="Share your experience..." class="w-full border border-gray-300 rounded-lg p-3 mb-4" rows="4"></textarea>
+      <button type="submit" class="btn-primary w-full">Submit</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MOCK DATA (mirrors real MongoDB/API responses)
+     ═══════════════════════════════════════════════ -->
+<script>
+const MOCK_DB = {
+  bangalore: {
+    location: { name: 'Kempegowda Bus Station', city: 'Bangalore', state: 'Karnataka', description: 'Main central bus terminal in Bangalore with multiple accessibility provisions.' },
+    services: [
+      { service_name: 'BMTC Low-Floor Accessible Bus', service_type: 'bus', availability_status: 'active', description: 'Low-floor buses equipped with ramps, audio announcements, and reserved seating for passengers with disabilities.', accessibility_features: ['wheelchair_ramp','audio_announcements','priority_seating','visual_displays'], contact_phone: '080-22253311', booking_url: 'https://bmtcwebportal.prasara.net' },
+      { service_name: 'Namma Metro Accessible Service', service_type: 'metro', availability_status: 'active', description: 'BMRCL offers elevators, tactile flooring, accessible ticket machines, and audio guidance at all stations.', accessibility_features: ['elevator','tactile_flooring','accessible_ticketing','audio_guidance','wheelchair_spaces'], contact_phone: '080-49009009', booking_url: 'https://english.bmrc.co.in' },
+      { service_name: 'Uber Accessibility (WAV)', service_type: 'ride_share', availability_status: 'active', description: 'Wheelchair-accessible vehicle rides. Drivers are trained to assist passengers with mobility impairments.', accessibility_features: ['wheelchair_accessible_vehicle','trained_drivers','in_app_booking'], contact_phone: '1800-123-8294', booking_url: 'https://www.uber.com/in/en/ride/wheelchair-accessible/' },
+    ]
+  },
+  delhi: {
+    location: { name: 'Delhi ISBT Kashmere Gate', city: 'Delhi', state: 'Delhi', description: 'Inter-state bus terminal with DTC low-floor accessible buses.' },
+    services: [
+      { service_name: 'Delhi Metro Accessibility', service_type: 'metro', availability_status: 'active', description: 'DMRC offers lifts at all stations, accessible coaches, tactile paths, audio announcements, and a dedicated helpline.', accessibility_features: ['elevator','accessible_coaches','tactile_paths','audio_announcements','helpline'], contact_phone: '011-23417910', booking_url: 'https://www.delhimetrorail.com' },
+      { service_name: 'DTC Low-Floor Bus Delhi', service_type: 'bus', availability_status: 'active', description: 'Delhi Transport Corporation operates low-floor buses with ramps across 3,000+ routes with kneeling feature.', accessibility_features: ['low_floor_entry','kneeling_bus','wheelchair_ramp','reserved_seating'], contact_phone: '011-23386609', booking_url: 'https://dtc.nic.in' },
+      { service_name: 'Uber Accessibility (WAV)', service_type: 'ride_share', availability_status: 'active', description: 'Wheelchair-accessible vehicle rides available via the Uber app.', accessibility_features: ['wheelchair_accessible_vehicle','trained_drivers','in_app_booking'], contact_phone: '1800-123-8294', booking_url: 'https://www.uber.com/in/en/ride/wheelchair-accessible/' },
+    ]
+  },
+  mumbai: {
+    location: { name: 'Dadar Railway Station', city: 'Mumbai', state: 'Maharashtra', description: 'High-traffic Mumbai station with accessible Western and Central Railway lines.' },
+    services: [
+      { service_name: 'Mumbai Metro Accessible Service', service_type: 'metro', availability_status: 'active', description: 'Mumbai Metro provides elevators, tactile strips, and accessible toilets. Assistance available at staffed stations.', accessibility_features: ['elevator','tactile_strips','accessible_toilet','staff_assistance'], contact_phone: '022-69071000', booking_url: 'https://www.mmrcl.com' },
+      { service_name: 'BEST Accessible Bus Mumbai', service_type: 'bus', availability_status: 'active', description: 'BEST Undertaking runs low-floor air-conditioned buses with wheelchair ramps on major Mumbai routes.', accessibility_features: ['low_floor_entry','wheelchair_ramp','reserved_seating','air_conditioned'], contact_phone: '022-24943000', booking_url: 'https://www.bestundertaking.com' },
+      { service_name: 'Uber Accessibility (WAV)', service_type: 'ride_share', availability_status: 'active', description: 'Wheelchair-accessible vehicle rides available via the Uber app.', accessibility_features: ['wheelchair_accessible_vehicle','trained_drivers','in_app_booking'], contact_phone: '1800-123-8294', booking_url: 'https://www.uber.com/in/en/ride/wheelchair-accessible/' },
+    ]
+  },
+  chennai: {
+    location: { name: 'Chennai Central Railway Station', city: 'Chennai', state: 'Tamil Nadu', description: 'Major rail hub in Chennai with dedicated accessible coaches and ramps.' },
+    services: [
+      { service_name: 'TNSTC Accessible Bus Service', service_type: 'bus', availability_status: 'active', description: 'Tamil Nadu State Transport Corporation accessible buses with low-floor entries on select routes.', accessibility_features: ['low_floor_entry','wheelchair_space','priority_seating'], contact_phone: '044-24794133', booking_url: 'https://www.tnstc.in' },
+      { service_name: 'Chennai Metro Barrier-Free Access', service_type: 'metro', availability_status: 'active', description: 'Chennai Metro Rail provides lifts, ramps, accessible toilets, and braille signage at all stations.', accessibility_features: ['elevator','ramp','accessible_toilet','braille_signage','audio_announcements'], contact_phone: '044-44044044', booking_url: 'https://chennaimetrorail.org' },
+      { service_name: 'Indian Railways Divyaang Concession', service_type: 'rail', availability_status: 'active', description: 'Reserved coaches, battery-operated vehicles at stations, concessional fares, and wheelchair assistance.', accessibility_features: ['reserved_coach','wheelchair_assistance','concessional_fare','battery_vehicle','accessible_toilet'], contact_phone: '139', booking_url: 'https://www.irctc.co.in' },
+    ]
+  },
+  hyderabad: {
+    location: { name: 'Hyderabad Jubilee Bus Station', city: 'Hyderabad', state: 'Telangana', description: 'Central bus station in Hyderabad with low-floor bus services.' },
+    services: [
+      { service_name: 'Hyderabad Metro Accessibility', service_type: 'metro', availability_status: 'active', description: 'L&T Metro Rail features tactile tiles, elevators, accessible gates, and reserved coaches.', accessibility_features: ['tactile_tiles','elevator','accessible_gates','reserved_coaches'], contact_phone: '040-23400000', booking_url: 'https://www.ltmetro.com' },
+      { service_name: 'TSRTC Low-Floor City Bus', service_type: 'bus', availability_status: 'active', description: 'Telangana State Road Transport Corporation operates low-floor buses with ramps on select city routes.', accessibility_features: ['low_floor_entry','ramp','priority_seating'], contact_phone: '040-23450033', booking_url: 'https://www.tsrtconline.in' },
+      { service_name: 'Ola Share Accessibility', service_type: 'ride_share', availability_status: 'active', description: 'Ola Accessibility initiative provides trained drivers and modified vehicles for passengers with disabilities.', accessibility_features: ['trained_drivers','app_booking','in_app_assistance_request'], contact_phone: '033-66555555', booking_url: 'https://www.olacabs.com' },
+    ]
+  },
+  kolkata: {
+    location: { name: 'Kolkata Esplanade Bus Stand', city: 'Kolkata', state: 'West Bengal', description: 'Central Kolkata bus hub connected to the accessible Metro network.' },
+    services: [
+      { service_name: 'Kolkata Metro Disability Access', service_type: 'metro', availability_status: 'limited', description: 'Kolkata Metro provides ramps, lifts (at select stations), accessible gates, and concessional fares.', accessibility_features: ['ramp','elevator_select_stations','concessional_fare','accessible_gates'], contact_phone: '033-22436660', booking_url: 'https://www.mtp.indianrailways.gov.in' },
+      { service_name: 'Indian Railways Divyaang Concession', service_type: 'rail', availability_status: 'active', description: 'Reserved coaches, battery-operated vehicles, concessional fares, and wheelchair assistance.', accessibility_features: ['reserved_coach','wheelchair_assistance','concessional_fare','battery_vehicle'], contact_phone: '139', booking_url: 'https://www.irctc.co.in' },
+      { service_name: 'Ola Share Accessibility', service_type: 'ride_share', availability_status: 'active', description: 'Ola Accessibility provides trained drivers and modified vehicles across major Indian cities.', accessibility_features: ['trained_drivers','app_booking','in_app_assistance_request'], contact_phone: '033-66555555', booking_url: 'https://www.olacabs.com' },
+    ]
+  }
+};
+
+function findMockData(query) {
+  const q = query.toLowerCase().trim();
+  for (const [key, val] of Object.entries(MOCK_DB)) {
+    const loc = val.location;
+    if (key.includes(q) || loc.city.toLowerCase().includes(q) || loc.name.toLowerCase().includes(q) || loc.state.toLowerCase().includes(q)) {
+      return val;
+    }
+  }
+  return null;
+}
+
+// ── Search ──────────────────────────────────────────────────────
+function quickSearch(city) {
+  document.getElementById('locationSearchInput').value = city;
+  searchServices();
+}
+
+async function searchServices() {
+  const query = document.getElementById('locationSearchInput').value.trim();
+  if (!query) return;
+
+  document.getElementById('searchLoading').classList.remove('hidden');
+  document.getElementById('searchError').classList.add('hidden');
+  document.getElementById('searchResults').classList.add('hidden');
+
+  // Simulate realistic network delay
+  await new Promise(r => setTimeout(r, 600));
+  document.getElementById('searchLoading').classList.add('hidden');
+
+  const result = findMockData(query);
+
+  if (!result) {
+    const errEl = document.getElementById('searchError');
+    errEl.textContent = `No location found matching "${query}". Try: Bangalore, Delhi, Mumbai, Chennai, Hyderabad, or Kolkata.`;
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const { location, services } = result;
+  document.getElementById('locationName').textContent = location.name;
+  document.getElementById('locationCity').textContent = `${location.city}, ${location.state}`;
+  document.getElementById('locationDesc').textContent = location.description;
+
+  const typeIcons = { bus: '🚌', metro: '🚇', rail: '🚆', ride_share: '🚗', ferry: '⛴️', paratransit: '♿', other: '🚐' };
+  const grid = document.getElementById('servicesGrid');
+  grid.innerHTML = '';
+
+  services.forEach(svc => {
+    const statusClass = svc.availability_status === 'active' ? 'status-active' : svc.availability_status === 'limited' ? 'status-limited' : 'status-inactive';
+    const features = (svc.accessibility_features || []).map(f =>
+      `<span class="feature-badge">${f.replace(/_/g, ' ')}</span>`
+    ).join('');
+    const icon = typeIcons[svc.service_type] || '🚐';
+
+    grid.innerHTML += `
+      <div class="bg-white border border-gray-100 rounded-2xl shadow p-5 hover:shadow-md transition">
+        <div class="flex items-start justify-between mb-2">
+          <h5 class="font-bold text-gray-800 text-base leading-snug pr-2">${icon} ${svc.service_name}</h5>
+          <span class="status-badge ${statusClass} capitalize">${svc.availability_status}</span>
+        </div>
+        <p class="text-xs text-indigo-500 font-semibold uppercase tracking-wide mb-2">${(svc.service_type || '').replace(/_/g,' ')}</p>
+        <p class="text-sm text-gray-600 mb-3">${svc.description}</p>
+        <div class="mb-3">${features}</div>
+        ${svc.contact_phone ? `<p class="text-xs text-gray-500">📞 ${svc.contact_phone}</p>` : ''}
+        ${svc.booking_url ? `<a href="${svc.booking_url}" target="_blank" rel="noopener" class="inline-block mt-2 text-sm text-indigo-600 underline hover:text-indigo-800">Book / Learn More →</a>` : ''}
+      </div>`;
+  });
+
+  document.getElementById('searchResults').classList.remove('hidden');
+  document.getElementById('searchResults').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ── Contact Form ────────────────────────────────────────────────
+async function handleSubmit(event) {
+  event.preventDefault();
+  const btn = event.target.querySelector('button[type=submit]');
+  btn.textContent = 'Sending...';
+  btn.disabled = true;
+  await new Promise(r => setTimeout(r, 800));
+  btn.textContent = 'Send Message';
+  btn.disabled = false;
+  alert("Thanks for contacting Machine Mavericks! We'll be in touch soon.\n\n(In production, this saves to MongoDB via POST /api/contact)");
+  event.target.reset();
+  return false;
+}
+
+// ── Feedback Modal ──────────────────────────────────────────────
+function toggleFeedbackModal() {
+  document.getElementById('feedbackModal').classList.toggle('hidden');
+}
+async function submitFeedback(event) {
+  event.preventDefault();
+  await new Promise(r => setTimeout(r, 500));
+  toggleFeedbackModal();
+  alert("Thanks for your feedback!\n\n(Saved to MongoDB via POST /api/reviews in production)");
+  event.target.reset();
+}
+
+// ── Profile Modal ───────────────────────────────────────────────
+const profiles = {
+  ruchita: { name: 'Ruchita V Basaraddi', role: 'Team Leader', emoji: '👩', description: 'Ruchita is the visionary behind Machine Mavericks. With a passion for accessible design and inclusive systems, she leads the team with empathy and purpose.' },
+  akash: { name: 'Akash R Shedabal', role: 'Backend Engineer', emoji: '👨', description: 'Akash focuses on backend architecture and ensures our platform runs smoothly and securely for all users, regardless of device or ability.' },
+  natasha: { name: 'Natasha Ravi', role: 'UX Designer', emoji: '👩', description: 'Natasha is passionate about UX and accessibility standards. She ensures that our interfaces are intuitive and barrier-free for everyone.' },
+  nesha: { name: 'Neshasarika M. Solapure', role: 'Research & Outreach', emoji: '👩', description: 'Nesha contributes with research and community outreach. She bridges the gap between users\' needs and our design decisions.' },
+};
+function openProfile(member) {
+  const p = profiles[member];
+  document.getElementById('profileContent').innerHTML = `
+    <div class="text-center space-y-4">
+      <div class="w-20 h-20 rounded-full mx-auto bg-indigo-100 flex items-center justify-center text-4xl shadow">${p.emoji}</div>
+      <h3 class="text-2xl font-bold">${p.name}</h3>
+      <p class="text-indigo-600 font-medium">${p.role}</p>
+      <p class="text-gray-700">${p.description}</p>
+    </div>`;
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+function closeProfile() { document.getElementById('profileModal').classList.add('hidden'); }
+
+// ── Testimonials ────────────────────────────────────────────────
+let testimonialIndex = 0;
+function updateTestimonialSlider() {
+  document.getElementById('testimonial-slider').style.transform = `translateX(-${testimonialIndex * 100}%)`;
+}
+function nextTestimonial() {
+  const total = document.querySelectorAll('#testimonial-slider > div').length;
+  testimonialIndex = (testimonialIndex + 1) % total;
+  updateTestimonialSlider();
+}
+function prevTestimonial() {
+  const total = document.querySelectorAll('#testimonial-slider > div').length;
+  testimonialIndex = (testimonialIndex - 1 + total) % total;
+  updateTestimonialSlider();
+}
+setInterval(nextTestimonial, 6000);
+
+// ── Gallery ─────────────────────────────────────────────────────
+let galleryIdx = 0;
+function updateGallery() {
+  const slides = document.querySelectorAll('#gallerySlider .slide');
+  const slideWidth = slides[0].offsetWidth + 16;
+  document.getElementById('gallerySlider').style.transform = `translateX(-${galleryIdx * slideWidth}px)`;
+}
+function galleryNext() { galleryIdx = Math.min(galleryIdx + 1, document.querySelectorAll('#gallerySlider .slide').length - 2); updateGallery(); }
+function galleryPrev() { galleryIdx = Math.max(galleryIdx - 1, 0); updateGallery(); }
+
+// ── Pricing ─────────────────────────────────────────────────────
+const planDetails = {
+  basic: { name: 'Basic', pros: ['Affordable monthly cost', 'Easy to use for beginners', 'Access to core features'], cons: ['Limited customer support', 'No team collaboration', 'Basic analytics only'] },
+  standard: { name: 'Standard', pros: ['Supports team collaboration', 'Priority customer support', 'Advanced analytics dashboard'], cons: ['Higher monthly cost', 'No enterprise integrations'] },
+  premium: { name: 'Premium', pros: ['Full feature set with integrations', 'Dedicated account manager', 'Customizable workflows'], cons: ['Most expensive option', 'May be complex for small teams'] },
+};
+function selectPlan(card) {
+  document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  const details = planDetails[card.getAttribute('data-plan')];
+  document.getElementById('plan-name').textContent = details.name;
+  document.getElementById('pros-list').innerHTML = details.pros.map(p => `<li>${p}</li>`).join('');
+  document.getElementById('cons-list').innerHTML = details.cons.map(c => `<li>${c}</li>`).join('');
+  document.getElementById('compare-section').style.display = 'block';
+  document.getElementById('compare-section').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
